@@ -696,7 +696,7 @@ import { getFirestore, collection, doc, addDoc, updateDoc, getDoc, onSnapshot, q
 import { getStorage, ref, uploadBytes, getBlob } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
 const app = getApp(), db = getFirestore(app), auth = getAuth(app), st = getStorage(app);
-const CATS = { impuestos: "Impuestos", nominas: "Nóminas y seguros sociales", contratos: "Contratos", otros: "Otros" };
+const CATS = { impuestos: "Impuestos", facturas: "Facturas", nominas: "Nóminas y seguros sociales", contratos: "Contratos", otros: "Otros" };
 const S = { yo: null, msgs: [], docs: [], pc: {}, cola: [], audio: null, tab: "facturas" };
 window._PS = S;
 const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -847,7 +847,8 @@ function pintaDocs() {
   if (!S.yo || S.yo.activo === false) return sinAcceso(box, "los documentos");
   if ((S.yo.permisos || {}).documentos === false) { box.innerHTML = "<div class='card'><div class='aviso-portal'>Tu usuario no tiene acceso a los documentos.</div></div>"; return; }
   if (!S.pc.contratoFirmado) { box.innerHTML = "<div class='card'><div class='aviso-portal'>Tus documentos (impuestos, nóminas, contratos…) estarán disponibles aquí en cuanto esté firmado el contrato de servicios con Durespin.</div></div>"; return; }
-  const D = S.docs.slice().sort((a, b) => String(b.anio).localeCompare(String(a.anio)) || String(b.subido).localeCompare(String(a.subido)));
+  const CO = Object.keys(CATS), ci = (c) => { const i = CO.indexOf(c); return i < 0 ? 99 : i; };
+  const D = S.docs.slice().sort((a, b) => String(b.anio).localeCompare(String(a.anio)) || ci(a.categoria) - ci(b.categoria) || String(b.subido).localeCompare(String(a.subido)));
   let h = "<div class='card'><div style='font-size:14px;font-weight:600;color:var(--navy);margin-bottom:2px;'>Documentos de tu asesor</div>" +
     "<div style='font-size:12px;color:var(--gray-400);margin-bottom:6px;'>Descárgalos y guárdalos: aquí los tendrás siempre disponibles. Los marcados con 🔒 se abren con tu clave de documentos.</div>";
   if (!D.length) h += "<div class='empty'><div class='empty-icon'>📁</div><div>Todavía no hay documentos.</div></div>";
